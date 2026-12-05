@@ -26,6 +26,7 @@
   nav button{font:inherit;font-size:13px;color:#aaa;background:none;border:1px solid transparent;border-radius:99px;padding:8px 14px;cursor:pointer}
   nav button:hover{color:#fff}
   nav button[aria-pressed="true"]{color:#fff;background:#222;border-color:#444}
+  @media (max-width:520px){nav{gap:0;padding:3px}nav button{font-size:12px;padding:8px 7px}}
   nav button:focus-visible{outline:2px solid #f6a;outline-offset:-2px}
 </style>
 <nav id="ui" aria-label="Choose a flower"></nav>
@@ -353,9 +354,51 @@ function buildSunflower() {
   leaf([0.1, -0.35, -0.45], [0.75, 0.6, 0.1], 0.7, 0.9, 0.3, ...g);
 }
 
+function tulipHead(c, axis, S, pal, open) {
+  const fr = frame(c, axis, rnd(0, TAU));
+  for (let i = 0; i < 6; i++) {
+    const inner = i < 3;
+    petal(fr, {
+      az: (i % 3) / 3 * TAU + (inner ? TAU / 6 : 0) + rnd(-0.06, 0.06),
+      L: S * (inner ? 0.98 : 0.94) * rnd(0.96, 1.05), W: S * (inner ? 0.31 : 0.34), r0: S * (inner ? 0.03 : 0.07),
+      a0: 1.5, a1: -0.28 + open * (inner ? 0.5 : 1), ease: 0.42, curl: open * 0.5,
+      cup: 0.5, crease: 0.06, ruffle: 0.008, peak: 0.56, blunt: 0.7, hairs: 130, density: 18000, ao: 0.3, rim: pal[2],
+      colour: (u, v) => {
+        const flame = Math.pow(Math.abs(Math.sin(v * 8 + Math.sin(u * 7 + i) * 1.5)), 3);
+        let col = mix(pal[0], pal[1], smooth(0.15, 0.8, u));
+        col = mix(col, pal[2], flame * smooth(0.3, 0.9, u) * 0.4);
+        return mix(col, hex(0xe9d27a), (1 - smooth(0.04, 0.3, u)) * 0.85);
+      },
+    });
+  }
+  stamens(fr, 6, S * 0.5, S * 0.16, hex(0xb9c86a), hex(0x2a1236), 0.028 * S);
+}
+function buildTulip() {
+  const root = [0.0, -2.35, -0.3];
+  const heads = [
+    [[-0.05, 0.55, 0.15], [-0.04, 0.84, 0.54], 1.12, [hex(0x8c0622), hex(0xf0213f), hex(0xffb3a8)], 0.18],
+    [[-0.95, -0.02, 0.0], [-0.34, 0.84, 0.42], 0.9, [hex(0xb02a6a), hex(0xff77ad), hex(0xffe3ef)], 0.05],
+    [[0.95, 0.12, -0.05], [0.34, 0.8, 0.5], 0.94, [hex(0xd9620a), hex(0xffb81f), hex(0xfff0a0)], 0.42],
+  ];
+  for (const [c, a, S, pal, open] of heads) { stem(sub(c, mul(norm(a), 0.03)), root, c[0] * 0.1, 0.04); tulipHead(c, a, S, pal, open); }
+  const budAt = [0.5, 0.95, -0.45];
+  stem(budAt, root, 0.15, 0.03);
+  bud(budAt, [0.1, 1, 0.12], 0.72, hex(0x5f8f34), hex(0x9c4bc4));
+  /* long upright blades, each turned so its broad face looks forward */
+  for (const [axis, L, W] of [[[-0.36, 0.92, 0.12], 2.15, 0.23], [[0.38, 0.91, 0.14], 1.95, 0.22], [[-0.1, 0.94, 0.32], 1.35, 0.19]]) {
+    const fr = frame([axis[0] * 0.1, -2.2, -0.12], axis);
+    petal(fr, {
+      az: Math.atan2(fr.dir([0, 1, 0])[2], fr.dir([1, 0, 0])[2]) + Math.PI, L, W, a0: 0.1, a1: 0.18, curl: 0.55,
+      cup: 0.5, crease: 0.18, ruffle: 0.015, peak: 0.4, blunt: 0.85, hairs: 30, density: 15000, rim: [0.55, 0.8, 0.5],
+      colour: (u, v) => mix(mix(hex(0x1f5a30), hex(0x69ac62), u * 0.65 + rand() * 0.15), hex(0xa6d08a), Math.pow(Math.abs(Math.cos(v * 12)), 24) * 0.35),
+    });
+  }
+}
+
 const FLOWERS = [
   { name: 'Lotus', build: buildLotus, tilt: 0.2 },
   { name: 'Rose', build: buildRose, tilt: 0 },
+  { name: 'Tulip', build: buildTulip, tilt: 0 },
   { name: 'Lily', build: buildLily, tilt: 0 },
   { name: 'Dahlia', build: buildDahlia, tilt: 0 },
   { name: 'Sunflower', build: buildSunflower, tilt: 0 },
@@ -522,3 +565,4 @@ function start() {
 </script>
 </body>
 </html>
+
